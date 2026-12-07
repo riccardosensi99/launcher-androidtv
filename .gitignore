@@ -1,0 +1,15 @@
+# artefatti di compilazione
+build/
+*.apk
+gen/
+
+# chiavi di firma: non devono mai finire nel repository
+*.keystore
+*.p12
+*.jks
+
+# sfondo personale: mettine uno tuo, non e' versionato
+wallpaper.jpg
+wallpaper.jpeg
+wallpaper.png
+wallpaper.webp

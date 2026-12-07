@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF101014">
+
+    <ImageView
+        android:id="@+id/wallpaper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <View
+        android:id="@+id/scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#66000000" />
+
+    <ScrollView
+        android:id="@+id/scroller"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scrollbars="none"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingTop="36dp"
+        android:paddingBottom="28dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:clipChildren="false">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingLeft="48dp"
+                android:paddingRight="48dp"
+                android:layout_marginBottom="30dp">
+
+                <TextView
+                    android:id="@+id/greeting"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentLeft="true"
+                    android:textSize="24sp"
+                    android:textColor="#FFFFFFFF"
+                    android:shadowColor="#FF000000"
+                    android:shadowRadius="8"
+                    android:text="" />
+
+                <TextView
+                    android:id="@+id/clock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentRight="true"
+                    android:textSize="24sp"
+                    android:textColor="#FFFFFFFF"
+                    android:shadowColor="#FF000000"
+                    android:shadowRadius="8"
+                    android:text="" />
+
+                <TextView
+                    android:id="@+id/weather"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_toLeftOf="@id/clock"
+                    android:layout_alignBaseline="@id/clock"
+                    android:layout_marginRight="18dp"
+                    android:textSize="18sp"
+                    android:textColor="#CCFFFFFF"
+                    android:shadowColor="#FF000000"
+                    android:shadowRadius="8"
+                    android:visibility="gone"
+                    android:text="" />
+            </RelativeLayout>
+
+            <LinearLayout
+                android:id="@+id/rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:clipChildren="false" />
+
+            <TextView
+                android:id="@+id/hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingLeft="48dp"
+                android:paddingRight="48dp"
+                android:layout_marginTop="10dp"
+                android:textSize="12sp"
+                android:textColor="#77FFFFFF"
+                android:text="OK per aprire · Tieni premuto OK per le info · MENU per le impostazioni" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

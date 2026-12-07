@@ -1,0 +1,54 @@
+{
+  "_readme": "Modifica questo file, lancia install.ps1 e premi Home sulla TV.",
+  "rows": ["watchnext", "recent", "favorites", "apps"],
+
+  "accent": "#B36CE8",
+  "background": "#160B2A",
+  "scrimAlpha": 90,
+
+  "appTileWidth": 118,
+  "watchTileWidth": 215,
+  "maxWatchNext": 14,
+  "maxRecent": 8,
+
+  "cornerRadius": 18,
+  "glassAlpha": 46,
+
+  "showWeather": true,
+  "weatherLat": 43.07,
+  "weatherLon": 12.62,
+
+  "showClock": true,
+  "showLabels": true,
+  "useBanners": true,
+  "showSettingsTile": true,
+  "showHint": true,
+  "greeting": "",
+  "onlyListed": false,
+
+  "order": [
+    "com.netflix.ninja",
+    "com.google.android.youtube.tv",
+    "it.rainet.androidtv",
+    "com.disney.disneyplus",
+    "com.amazon.amazonvideo.livingroom",
+    "com.wbd.stream",
+    "com.spotify.tv.android",
+    "org.xbmc.kodi",
+    "tv.twitch.android.app"
+  ],
+
+  "hidden": [
+    "com.tcl.dashboard",
+    "com.tcl.waterfall.overseas",
+    "com.tcl.channelplus",
+    "com.tcl.hotelmenu",
+    "com.tcl.factory.view",
+    "com.tcl.esticker",
+    "com.tcl.keyhelp",
+    "au.com.stan.and",
+    "tv.wuaki.apptv"
+  ],
+
+  "names": {}
+}
