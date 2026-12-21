@@ -24,6 +24,13 @@ Write-Host "Permessi..." -ForegroundColor Cyan
 & $Adb -s $Tv shell pm grant $Pkg android.permission.READ_TV_LISTINGS 2>&1 | Out-Null
 & $Adb -s $Tv shell pm grant $Pkg android.permission.READ_EXTERNAL_STORAGE 2>&1 | Out-Null
 
+# Il tasto SORGENTE del telecomando apre il pannello di com.tcl.suspension:
+# se e' disattivato il tasto non fa nulla. Va lasciato acceso.
+foreach ($p in $script:KeepEnabled) {
+    Write-Host "Mi assicuro che $p sia attivo" -ForegroundColor Cyan
+    & $Adb -s $Tv shell pm enable $p 2>&1 | Out-Null
+}
+
 foreach ($p in $script:StockHome) {
     Write-Host "Disattivo $p" -ForegroundColor Cyan
     & $Adb -s $Tv shell pm disable-user --user 0 $p 2>&1

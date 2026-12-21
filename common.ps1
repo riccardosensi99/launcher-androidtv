@@ -65,6 +65,10 @@ function Find-Keytool {
 
 $script:PackageName  = "com.mytv.launcher"
 $script:MainActivity = "com.mytv.launcher/com.mytv.launcher.MainActivity"
+# Pacchetti TCL da NON disattivare mai: senza, alcuni tasti del telecomando muoiono.
+$script:KeepEnabled  = @(
+    "com.tcl.suspension"   # pannello del tasto SORGENTE / INPUT
+)
 $script:StockHome    = @(
     "com.google.android.apps.tv.launcherx",
     "com.google.android.tungsten.setupwraith"

@@ -1,6 +1,6 @@
 {
   "_readme": "Modifica questo file, lancia install.ps1 e premi Home sulla TV.",
-  "rows": ["watchnext", "recent", "favorites", "apps"],
+  "rows": ["watchnext", "inputs", "recent", "favorites", "apps"],
 
   "accent": "#B36CE8",
   "background": "#160B2A",
@@ -49,6 +49,8 @@
     "au.com.stan.and",
     "tv.wuaki.apptv"
   ],
+
+  "hiddenInputs": [],
 
   "names": {}
 }

@@ -1,6 +1,7 @@
 # artefatti di compilazione
 build/
 *.apk
+*.apk.idsig
 gen/
 
 # chiavi di firma: non devono mai finire nel repository

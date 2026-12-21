@@ -2,6 +2,7 @@ package com.mytv.launcher;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -12,6 +13,8 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.media.tv.TvContract;
+import android.media.tv.TvInputInfo;
+import android.media.tv.TvInputManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -175,19 +178,20 @@ public class MainActivity extends Activity {
 
             List<AppEntry> all = loadApps();
             List<WatchItem> watch = loadWatchNext();
+            List<AppEntry> inputs = loadInputs();
 
-            String sig = signature(all, watch);
+            String sig = signature(all, watch, inputs);
             if (sig.equals(lastSignature) && rowsContainer.getChildCount() > 0) {
                 return;   // niente e' cambiato: non ricostruire, altrimenti lampeggia
             }
             lastSignature = sig;
-            buildRows(all, watch);
+            buildRows(all, watch, inputs);
         } catch (Throwable t) {
             Toast.makeText(this, "Errore: " + t, Toast.LENGTH_LONG).show();
         }
     }
 
-    private String signature(List<AppEntry> all, List<WatchItem> watch) {
+    private String signature(List<AppEntry> all, List<WatchItem> watch, List<AppEntry> inputs) {
         StringBuilder sb = new StringBuilder();
         try {
             File cf = configFile();
@@ -196,6 +200,10 @@ public class MainActivity extends Activity {
             sb.append('|');
             for (int i = 0; i < watch.size(); i++) {
                 sb.append(watch.get(i).pkg).append(':').append(watch.get(i).title).append(',');
+            }
+            sb.append('|');
+            for (int i = 0; i < inputs.size(); i++) {
+                sb.append(inputs.get(i).inputId).append(':').append(inputs.get(i).label).append(',');
             }
             sb.append('|');
             List<AppEntry> recent = recentApps(all);
@@ -213,7 +221,7 @@ public class MainActivity extends Activity {
         updateClock();
     }
 
-    private void buildRows(List<AppEntry> all, List<WatchItem> watch) {
+    private void buildRows(List<AppEntry> all, List<WatchItem> watch, List<AppEntry> inputs) {
         rowsContainer.removeAllViews();
         focusPlaced = false;
 
@@ -243,6 +251,9 @@ public class MainActivity extends Activity {
 
             if ("watchnext".equals(id)) {
                 if (!watch.isEmpty()) addWatchRow(cfg.watchNextTitle, watch);
+
+            } else if ("inputs".equals(id) || "sources".equals(id)) {
+                if (!inputs.isEmpty()) addAppRow(cfg.inputsTitle, inputs, false);
 
             } else if ("favorites".equals(id) || "favourites".equals(id)) {
                 if (!favourites.isEmpty()) addAppRow(cfg.favoritesTitle, favourites, false);
@@ -443,6 +454,111 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) { }
     }
 
+    /**
+     * Le sorgenti fisiche della TV (antenna, HDMI, AV) come le vede il TV Input Framework.
+     * Si saltano gli ingressi nascosti dall'utente nelle impostazioni e quelli delle app
+     * (IPTV e simili), che non sono prese della TV.
+     */
+    private List<AppEntry> loadInputs() {
+        List<AppEntry> tuners = new ArrayList<AppEntry>();
+        List<AppEntry> others = new ArrayList<AppEntry>();
+        if (Build.VERSION.SDK_INT < 21) return others;
+        try {
+            TvInputManager tim = (TvInputManager) getSystemService(Context.TV_INPUT_SERVICE);
+            if (tim == null) return others;
+            List<TvInputInfo> list = tim.getTvInputList();
+            if (list == null) return others;
+
+            for (int i = 0; i < list.size(); i++) {
+                TvInputInfo info = list.get(i);
+                if (info == null) continue;
+                try { if (info.isHidden(this)) continue; } catch (Throwable ignored) { }
+
+                boolean tuner = info.getType() == TvInputInfo.TYPE_TUNER;
+                if (!tuner && !info.isPassthroughInput()) continue;
+
+                String label = null;
+                try {
+                    CharSequence cs = info.loadCustomLabel(this);
+                    if (cs != null && cs.length() > 0) label = cs.toString();
+                } catch (Throwable ignored) { }
+                if (label == null) {
+                    CharSequence cs = info.loadLabel(this);
+                    label = cs == null ? info.getId() : cs.toString();
+                }
+                String custom = cfg.names.get(info.getId());
+                if (custom != null && custom.length() > 0) label = custom;
+
+                if (isInputHidden(info, label)) continue;
+
+                // Le icone di sistema TCL sono minuscole e scure sul vetro: si usano le nostre.
+                Drawable icon = getResources().getDrawable(tuner ? R.drawable.ic_tv : R.drawable.ic_input);
+
+                AppEntry e = new AppEntry(info.getServiceInfo().packageName, label, icon, null);
+                e.inputId = info.getId();
+                e.isTuner = tuner;
+                (tuner ? tuners : others).add(e);
+            }
+        } catch (Throwable t) {
+            Log.w("TVLauncher", "sorgenti non leggibili: " + t);
+        }
+        // HDMI 1, HDMI 2, ... in ordine naturale; il sistema li restituisce in ordine sparso.
+        Collections.sort(others, new Comparator<AppEntry>() {
+            public int compare(AppEntry a, AppEntry b) {
+                return naturalKey(a.label).compareTo(naturalKey(b.label));
+            }
+        });
+        tuners.addAll(others);
+        return tuners;
+    }
+
+    /** "HDMI 10" dopo "HDMI 2": i numeri vengono allineati a destra. */
+    private static String naturalKey(String s) {
+        StringBuilder sb = new StringBuilder();
+        String lower = s.toLowerCase(Locale.ROOT);
+        int i = 0;
+        while (i < lower.length()) {
+            char c = lower.charAt(i);
+            if (Character.isDigit(c)) {
+                int j = i;
+                while (j < lower.length() && Character.isDigit(lower.charAt(j))) j++;
+                String num = lower.substring(i, j);
+                for (int k = num.length(); k < 6; k++) sb.append('0');
+                sb.append(num);
+                i = j;
+            } else {
+                sb.append(c);
+                i++;
+            }
+        }
+        return sb.toString();
+    }
+
+    private boolean isInputHidden(TvInputInfo info, String label) {
+        if (cfg.hiddenInputs.isEmpty()) return false;
+        if (cfg.hiddenInputs.contains(info.getId())) return true;
+        for (String h : cfg.hiddenInputs) {
+            if (h.equalsIgnoreCase(label)) return true;
+            if (h.equalsIgnoreCase(inputTypeName(info.getType()))) return true;
+        }
+        return false;
+    }
+
+    private static String inputTypeName(int type) {
+        switch (type) {
+            case TvInputInfo.TYPE_TUNER:       return "tuner";
+            case TvInputInfo.TYPE_HDMI:        return "hdmi";
+            case TvInputInfo.TYPE_COMPOSITE:   return "composite";
+            case TvInputInfo.TYPE_COMPONENT:   return "component";
+            case TvInputInfo.TYPE_SVIDEO:      return "svideo";
+            case TvInputInfo.TYPE_SCART:       return "scart";
+            case TvInputInfo.TYPE_VGA:         return "vga";
+            case TvInputInfo.TYPE_DVI:         return "dvi";
+            case TvInputInfo.TYPE_DISPLAY_PORT: return "displayport";
+            default:                           return "other";
+        }
+    }
+
     /** Legge il "Continua a guardare" di sistema, lo stesso che alimenta la home originale. */
     private List<WatchItem> loadWatchNext() {
         List<WatchItem> out = new ArrayList<WatchItem>();
@@ -557,6 +673,7 @@ public class MainActivity extends Activity {
     private void launchApp(AppEntry e) {
         try {
             if (e.isSettings) { openSettings(); return; }
+            if (e.inputId != null) { launchInput(e); return; }
             PackageManager pm = getPackageManager();
             Intent i = pm.getLeanbackLaunchIntentForPackage(e.pkg);
             if (i == null) i = pm.getLaunchIntentForPackage(e.pkg);
@@ -570,6 +687,45 @@ public class MainActivity extends Activity {
         } catch (Throwable t) {
             Toast.makeText(this, "Errore: " + t.getMessage(), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /**
+     * Passa a una sorgente. E' lo stesso intent che usa la home di Google TV:
+     * l'app TV di sistema (su TCL com.tcl.tv) lo riceve e fa il tune dell'ingresso.
+     */
+    private void launchInput(AppEntry e) {
+        try {
+            Intent i;
+            if (e.isTuner) {
+                i = new Intent(Intent.ACTION_VIEW);
+                i.setDataAndType(TvContract.buildChannelsUriForInput(e.inputId),
+                    TvContract.Channels.CONTENT_TYPE);
+            } else {
+                i = new Intent(Intent.ACTION_VIEW);
+                i.setDataAndType(TvContract.buildChannelUriForPassthroughInput(e.inputId),
+                    TvContract.Channels.CONTENT_ITEM_TYPE);
+            }
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (i.resolveActivity(getPackageManager()) != null) {
+                startActivity(i);
+                return;
+            }
+        } catch (Throwable t) {
+            Log.w("TVLauncher", "sorgente " + e.inputId + " non apribile: " + t);
+        }
+
+        // Ultima spiaggia: apri l'app TV di sistema, che riprende l'ultima sorgente.
+        try {
+            Intent tv = getPackageManager().getLeanbackLaunchIntentForPackage("com.tcl.tv");
+            if (tv == null) tv = getPackageManager().getLaunchIntentForPackage("com.tcl.tv");
+            if (tv != null) {
+                tv.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(tv);
+                return;
+            }
+        } catch (Throwable ignored) { }
+
+        Toast.makeText(this, "Impossibile aprire " + e.label, Toast.LENGTH_SHORT).show();
     }
 
     private void launchWatch(WatchItem w) {
@@ -599,7 +755,7 @@ public class MainActivity extends Activity {
 
     private boolean openAppDetails(AppEntry e) {
         try {
-            if (e.isSettings) return false;
+            if (e.isSettings || e.inputId != null) return false;
             Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
             i.setData(Uri.parse("package:" + e.pkg));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
