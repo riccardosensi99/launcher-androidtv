@@ -46,11 +46,15 @@ public class Config {
     public double weatherLon = 12.62;
 
     public List<String> rows = new ArrayList<String>(
-        Arrays.asList("watchnext", "recent", "favorites", "apps"));
+        Arrays.asList("watchnext", "inputs", "recent", "favorites", "apps"));
     public String watchNextTitle = "Continua a guardare";
     public String recentTitle = "Riprendi";
     public String favoritesTitle = "Preferite";
     public String appsTitle = "Tutte le app";
+    public String inputsTitle = "Sorgenti";
+
+    /** Ingressi da non mostrare: id completo, etichetta (es. "AV") o tipo ("hdmi", "tuner"). */
+    public Set<String> hiddenInputs = new HashSet<String>();
 
     public List<String> order = new ArrayList<String>();
     public Set<String> hidden = new HashSet<String>();
@@ -59,7 +63,7 @@ public class Config {
     public static final String DEFAULT_JSON =
         "{\n" +
         "  \"_readme\": \"Modifica questo file e premi Home sulla TV per applicare.\",\n" +
-        "  \"rows\": [\"watchnext\", \"recent\", \"favorites\", \"apps\"],\n" +
+        "  \"rows\": [\"watchnext\", \"inputs\", \"recent\", \"favorites\", \"apps\"],\n" +
         "  \"accent\": \"#00E5FF\",\n" +
         "  \"background\": \"#101014\",\n" +
         "  \"scrimAlpha\": 110,\n" +
@@ -80,6 +84,7 @@ public class Config {
         "  \"onlyListed\": false,\n" +
         "  \"order\": [],\n" +
         "  \"hidden\": [],\n" +
+        "  \"hiddenInputs\": [],\n" +
         "  \"names\": {}\n" +
         "}\n";
 
@@ -123,6 +128,7 @@ public class Config {
             c.recentTitle = o.optString("recentTitle", c.recentTitle);
             c.favoritesTitle = o.optString("favoritesTitle", c.favoritesTitle);
             c.appsTitle = o.optString("appsTitle", c.appsTitle);
+            c.inputsTitle = o.optString("inputsTitle", c.inputsTitle);
 
             List<String> rows = readArray(o, "rows");
             if (rows != null && rows.size() > 0) c.rows = rows;
@@ -132,6 +138,9 @@ public class Config {
 
             List<String> hid = readArray(o, "hidden");
             if (hid != null) c.hidden = new HashSet<String>(hid);
+
+            List<String> hin = readArray(o, "hiddenInputs");
+            if (hin != null) c.hiddenInputs = new HashSet<String>(hin);
 
             JSONObject nm = o.optJSONObject("names");
             if (nm != null) {

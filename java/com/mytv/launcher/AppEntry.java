@@ -8,6 +8,9 @@ public class AppEntry {
     public Drawable icon;
     public Drawable banner;
     public boolean isSettings;
+    /** Valorizzato per le sorgenti (HDMI, TV, AV): id del TvInputInfo. */
+    public String inputId;
+    public boolean isTuner;
 
     public AppEntry(String pkg, String label, Drawable icon, Drawable banner) {
         this.pkg = pkg;

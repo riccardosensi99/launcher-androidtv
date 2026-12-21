@@ -8,7 +8,8 @@ Sviluppata e provata su una **TCL 55" con Android TV 11 (API 30, armeabi-v7a)**.
 
 ## Caratteristiche
 
-- Righe orizzontali in stile Google TV: Continua a guardare, Riprendi, Preferite, Tutte le app
+- Righe orizzontali in stile Google TV: Continua a guardare, Sorgenti, Riprendi, Preferite, Tutte le app
+- **Sorgenti**: TV, HDMI, AV lette dal TV Input Framework; un clic e la TV passa a quell'ingresso
 - **Continua a guardare** letto dal TvProvider di sistema, con i poster originali
 - **Riprendi**: le app aperte di recente, registrate dal launcher stesso
 - Tile in vetro: semitrasparenti sopra lo sfondo, con bordo colorato sul focus
@@ -34,7 +35,7 @@ $env:ANDROID_HOME = "C:\percorso\Sdk"
 ## Uso
 
 ```powershell
-.\build.ps1        # compila e firma l'APK
+.\build.ps1        # compila e firma l'APK (su Linux/macOS: ./build.sh)
 .\install.ps1      # installa sulla TV e carica config e sfondo
 .\makedefault.ps1  # rende questa la home di sistema
 .\restore.ps1      # rimette la home originale
@@ -68,6 +69,12 @@ si vedono le voci di tutte le app. E' la stessa strada che usano gli altri launc
 decine di volte al secondo, e la TV diventa inutilizzabile con lo schermo che
 lampeggia e il telecomando bloccato. Vanno disattivati entrambi.
 
+**Il tasto SORGENTE dipende da `com.tcl.suspension`.** Su TCL il tasto INPUT del
+telecomando e' intercettato dal sistema (`TclPhoneWindowManager`), che avvia
+`com.tcl.suspension/.DismissService`, il pannello con l'elenco degli ingressi. Se quel
+pacchetto e' disattivato il tasto non fa niente, senza errori visibili. Non va
+disattivato insieme agli altri pacchetti TCL; `makedefault.ps1` lo riattiva.
+
 Disattivare `setupwraith` significa perdere la procedura guidata di configurazione:
 va riattivata prima di un ripristino di fabbrica. `restore.ps1` lo fa.
 
@@ -75,10 +82,12 @@ va riattivata prima di un ripristino di fabbrica. `restore.ps1` lo fa.
 
 | Chiave | Significato |
 |---|---|
-| `rows` | Ordine delle righe: `watchnext`, `recent`, `favorites`, `apps` |
+| `rows` | Ordine delle righe: `watchnext`, `inputs`, `recent`, `favorites`, `apps` |
+| `hiddenInputs` | Sorgenti da non mostrare: etichetta (`"AV"`), tipo (`"hdmi"`, `"tuner"`, `"composite"`) o id completo |
+| `inputsTitle` | Titolo della riga Sorgenti |
 | `order` | Pacchetti della riga Preferite, nell'ordine voluto |
 | `hidden` | Pacchetti da non mostrare mai |
-| `names` | Nomi personalizzati, da pacchetto a etichetta |
+| `names` | Nomi personalizzati, da pacchetto (o id di sorgente) a etichetta |
 | `onlyListed` | Mostra solo le app elencate in `order` |
 | `accent` | Colore del bordo sul focus |
 | `background` | Colore di base sotto lo sfondo |
